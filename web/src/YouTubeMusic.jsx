@@ -39,7 +39,9 @@ export function YouTubeMusic({ isGuest, currentId, playing, onPlay, onPlayNext, 
   const tokens = (search?.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
   const suggestions = featuredVideos.filter(video =>
     tokens.every(word => `${video.title} ${video.artist}`.toLowerCase().includes(word)));
-  const videos = search?.online ? search.items : suggestions;
+  // With full search on, show nothing while results load instead of flashing the curated list.
+  const loadingFullSearch = searching && searchEnabled === true;
+  const videos = search?.online ? search.items : loadingFullSearch ? [] : suggestions;
 
   function openLink(event) {
     event.preventDefault();
@@ -133,7 +135,7 @@ export function YouTubeMusic({ isGuest, currentId, playing, onPlay, onPlayNext, 
     </div>
 
     <div className="section-heading">
-      <h2>{search?.online ? 'YouTube search results' : search ? 'Curated matches' : 'Featured on YouTube'}</h2>
+      <h2>{search?.online || loadingFullSearch ? 'YouTube search results' : search ? 'Curated matches' : 'Featured on YouTube'}</h2>
       {search && !search.online && !searching && <span className="count">Curated list · not full YouTube search</span>}
     </div>
     {searching && <p className="muted" role="status">Searching YouTube…</p>}
