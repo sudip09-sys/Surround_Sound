@@ -3,7 +3,7 @@
   <p><strong>Music worth sharing. Focus worth keeping.</strong></p>
   <p>A web-first music experience and credited native music-client fork, built for a Computer Engineering final project.</p>
   <p>
-    <a href="https://night-warranty-sudip.sudipshah402.chatgpt.site"><strong>Launch the live web app</strong></a> •
+    <a href="https://surround-sound.surround-sound.workers.dev"><strong>Launch the live web app</strong></a> •
     <a href="docs/index.html">Project showcase</a> •
     <a href="#quick-start">Quick start</a> •
     <a href="#credits--licensing">Credits</a>
@@ -16,7 +16,7 @@
 
 | Edition | Technology | Status |
 | --- | --- | --- |
-| Web | React 19 · Vite · JavaScript · SQLite / Cloudflare D1 | Live; 13 automated tests and 42 live browser checks passed |
+| Web | React 19 · Vite · JavaScript · SQLite / Cloudflare D1 | Live on Cloudflare; 13 automated tests passed |
 | Android | Kotlin · Compose Multiplatform · Gradle | Source available; APK not yet verified |
 | Desktop | Kotlin · Compose Multiplatform · libmpv | Source available; installer not yet verified |
 
@@ -120,16 +120,18 @@ Host state is written with a server timestamp; guests poll the room service and 
 
 - Web unit tests: **13 passed** (rooms including YouTube track IDs, study mixes, lyrics, Audius metadata, YouTube link parsing, search filtering and song lengths, YouTube tracks, HTTP Range responses, guest sync decisions, queue edits, equalizer and sleep-timer helpers).
 - Web production build: **passed**.
-- **Live site, verified 2026-12-04** with automated desktop Chrome against https://night-warranty-sudip.sudipshah402.chatgpt.site — **42 of 42 checks passed**:
-  - **Discover:** the showcase **Launch app** button opens the live app; an Audius track streamed and its elapsed time advanced.
+- **Live site (Cloudflare Workers), verified 2026-12-04** with automated desktop Chrome against https://surround-sound.surround-sound.workers.dev:
+  - **Discover:** an Audius track streamed and its elapsed time advanced.
   - **Timed lyrics:** clicking the 0:27 line of **Last Train Home** moved playback to 0:27 and highlighted that line. Tracks without lyrics show a clear empty state.
-  - **Shared rooms:** a guest in a phone-sized window joined by code, tapped **Enable room audio**, and followed the host's track change (**Last Train Home** → **Soft Circuit**), seek, pause and resume within 0.15 s; closing the room returned the guest with a message.
+  - **Shared rooms:** a guest in a phone-sized window joined by code, tapped **Enable room audio**, and followed the host's track change (**Last Train Home** → **Soft Circuit**), seek, pause and resume within 0.4 s; closing the room returned the guest with a message.
   - **Study Mode:** a 25-minute session started and its timer counted down with audio playing.
   - **Library:** a playlist survived a page refresh (stored in this browser only).
   - **Sound and queue:** equalizer presets, sleep timer, **Play next** and **Clear** worked; a failed Audius stream offered **Play a built-in track**.
-  - **YouTube:** featured videos played in YouTube's official player and their time advanced; the player bar paused them; a video queued after a built-in track and saved to a playlist survived refresh; a room guest loaded the same video (host and guest both at 0:08); switching back to a built-in track hid the video for host and guest. Without a server key, search reported that full search is off and labelled its results as curated matches.
-  - **Layout:** no horizontal scrolling on any page at phone width; the YouTube player sits above the player bar on phones and above the Now Playing panel on desktop. (The 200 × 200 px minimum and the search-setup banner were measured on the local build of the same code.)
-- **Seeking:** the live host still answers audio Range requests with `200 OK` instead of `206`, so the Worker's Range handler is not reached there. The player's fallback (loading a built-in track into memory) makes seeking work anyway, as the lyric and room checks above show.
+  - **YouTube search:** full search is on (server-side `YOUTUBE_API_KEY` secret). Searching "Kesariya" returned 12 videos with lengths, and the first one played in YouTube's official player.
+  - **YouTube tracks:** videos played and paused from the player bar; a video queued after a built-in track and saved to a playlist survived refresh; a room guest loaded the same video (host 0:11, guest 0:10); switching back to a built-in track hid the video for host and guest.
+  - **Layout:** no horizontal scrolling on any page at phone width; the YouTube player sits above the player bar on phones and above the Now Playing panel on desktop.
+- **Curated mode** (no key), checked on the earlier host https://night-warranty-sudip.sudipshah402.chatgpt.site: the search-setup banner, its **Open YouTube Music** and **Paste a link** buttons, playing a pasted YouTube Music link, and the phone layout of the banner all passed.
+- **Seeking:** Cloudflare answers `Range` requests for built-in audio with `206 Partial Content`, so lyric jumps and room seeks work directly. On hosts that ignore `Range`, the player falls back to an in-memory copy of the track.
 - **Not tested:** real phones (including iPhone Safari), YouTube ads, full YouTube search with a live `YOUTUBE_API_KEY`, and rooms with more than one guest.
 - Native Gradle dependency/build errors blocked a verified installer. The native source is included, not an executable release.
 

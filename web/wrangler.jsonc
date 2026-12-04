@@ -1,0 +1,21 @@
+// Cloudflare deploy config. Build first with `npm run build`, then `npx wrangler deploy`.
+// The YouTube key is a secret (`npx wrangler secret put YOUTUBE_API_KEY`), never stored here.
+{
+  "name": "surround-sound",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    // The Worker answers every request, so /audio/* gets Range support and /api/* reaches the rooms API.
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "surround-sound-rooms",
+      "database_id": "bfbd7692-3fe8-4c8a-939f-ff1b0d92d92f",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ The Android development package is `app.surroundsound.player.dev`. The debug APK
 
 The Full modules are included in source. Google Cast requires a compatible Android device and Google Play services. Last.fm and Discord OAuth require credentials registered for the app. The original Android release certificate and upstream release validation stay with SimpMusic. The commands above use the upstream development targets.
 
-The [Surround Sound website](https://night-warranty-sudip.sudipshah402.chatgpt.site) is the existing browser demo. Native source and web source are separate projects.
+The [Surround Sound website](https://surround-sound.surround-sound.workers.dev) is the existing browser demo. Native source and web source are separate projects.
 
 ## Upstream SimpMusic documentation
 
