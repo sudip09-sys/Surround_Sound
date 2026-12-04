@@ -1,6 +1,6 @@
 import { Moon, SlidersHorizontal } from 'lucide-react';
-import { formatTime } from '../catalog';
-import { EQ_LIMIT, eqBands, eqPresets, matchPreset, sleepOptions } from '../sound.js';
+import { formatTime } from '../lib/catalog.js';
+import { EQ_LIMIT, eqBands, eqPresets, matchPreset, sleepOptions } from '../lib/sound.js';
 
 export function SoundPanel({ eq, onEq, sleep, sleepLeft, onSleep, videoActive = false }) {
   const preset = matchPreset(eq);

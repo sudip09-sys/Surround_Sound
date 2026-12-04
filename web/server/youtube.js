@@ -1,4 +1,4 @@
-import { isYouTubeId, parseIsoDuration } from '../src/youtube.js';
+import { isYouTubeId, parseIsoDuration } from '../src/lib/youtube.js';
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 function displayText(value) {

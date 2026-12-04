@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic2 } from 'lucide-react';
-import { formatTime, parseLyrics, tracks } from '../catalog';
-import { lyricIndex } from '../sound.js';
+import { formatTime, parseLyrics, tracks } from '../lib/catalog.js';
+import { lyricIndex } from '../lib/sound.js';
 
 const withLyrics = tracks.filter(item => item.vocals).map(item => item.title);
 

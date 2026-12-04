@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizeAudius } from '../src/audius.js';
-import { byId, createMix, parseLyrics } from '../src/catalog.js';
+import { normalizeAudius } from '../src/lib/audius.js';
+import { byId, createMix, parseLyrics } from '../src/lib/catalog.js';
 import { openDatabase } from '../server/local.mjs';
 import { roomsApi } from '../server/rooms.js';
 

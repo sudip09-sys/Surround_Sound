@@ -1,5 +1,5 @@
-import { isPlayableId } from '../src/catalog.js';
-import { cleanLibrary } from '../src/library.js';
+import { isPlayableId } from '../src/lib/catalog.js';
+import { cleanLibrary } from '../src/lib/library.js';
 import { clientIp, hit, tooMany } from './limits.js';
 
 const COOKIE = 'ss_session';

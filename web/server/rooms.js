@@ -1,4 +1,4 @@
-import { byId, isPlayableId } from '../src/catalog.js';
+import { byId, isPlayableId } from '../src/lib/catalog.js';
 
 const lifespan = 6 * 60 * 60 * 1000;
 const codePattern = /^[A-F0-9]{8}$/;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseIsoDuration, parseYouTubeLink, youtubeEmbed, youtubeMusicSearch, youtubeTrack } from '../src/youtube.js';
-import { isPlayableId, isYouTubeTrackId } from '../src/catalog.js';
+import { parseIsoDuration, parseYouTubeLink, youtubeEmbed, youtubeMusicSearch, youtubeTrack } from '../src/lib/youtube.js';
+import { isPlayableId, isYouTubeTrackId } from '../src/lib/catalog.js';
 import { youtubeSearch } from '../server/youtube.js';
 
 test('YouTube Music links resolve to the official video embed', () => {

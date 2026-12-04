@@ -3,9 +3,9 @@ import { Readable } from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
 import { handleApi } from './api.js';
 
-const migrations = new URL('../drizzle/', import.meta.url);
+const migrations = new URL('../migrations/', import.meta.url);
 
-/** Apply each drizzle/*.sql file once, in order (the same files `wrangler d1 migrations apply` uses). */
+/** Apply each migrations/*.sql file once, in order (the same files `wrangler d1 migrations apply` uses). */
 function migrate(database) {
   database.exec('CREATE TABLE IF NOT EXISTS local_migrations (name TEXT PRIMARY KEY)');
   // Databases made before migrations were tracked already have the first one.

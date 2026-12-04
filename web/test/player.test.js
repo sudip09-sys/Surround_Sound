@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseRange, withRange } from '../server/ranges.js';
-import { planGuestSync } from '../src/sync.js';
+import { planGuestSync } from '../src/lib/sync.js';
 import {
   addToQueue, canSeekTo, cleanEq, clearUpcoming, eqPresets, fullySeekable, lyricIndex, matchPreset, playNext, sleepFor,
-} from '../src/sound.js';
+} from '../src/lib/sound.js';
 
 const ranges = (...pairs) => ({ length: pairs.length, start: i => pairs[i][0], end: i => pairs[i][1] });
 

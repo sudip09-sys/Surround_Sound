@@ -15,7 +15,7 @@
       "binding": "DB",
       "database_name": "surround-sound-rooms",
       "database_id": "bfbd7692-3fe8-4c8a-939f-ff1b0d92d92f",
-      "migrations_dir": "drizzle"
+      "migrations_dir": "migrations"
     }
   ]
 }

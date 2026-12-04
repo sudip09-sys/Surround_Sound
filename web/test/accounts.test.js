@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDatabase } from '../server/local.mjs';
 import { handleApi } from '../server/api.js';
-import { cleanLibrary, mergeLibraries, hasContent, emptyLibrary } from '../src/library.js';
-import { isPlayableId } from '../src/catalog.js';
+import { cleanLibrary, mergeLibraries, hasContent, emptyLibrary } from '../src/lib/library.js';
+import { isPlayableId } from '../src/lib/catalog.js';
 
 const site = 'https://surround.test';
 

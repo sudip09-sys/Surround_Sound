@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name" translatable="false">Surround Sound</string>
-    <string name="fork_credit" translatable="false">Gachon University final project by Sudip Sah. Based on SimpMusic by maxrave-dev and contributors. GPL-3.0.</string>
-</resources>

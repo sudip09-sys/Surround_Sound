@@ -1,17 +1,25 @@
-# GitHub Pages and live hosting
+# Deployment
 
-The full web application is hosted on Cloudflare Workers at https://surround-sound.surround-sound.workers.dev. This is distinct from the GitHub source repository. (An earlier copy at https://night-warranty-sudip.sudipshah402.chatgpt.site still runs, without full YouTube search.)
+The application runs on Cloudflare Workers at https://surround-sound.surround-sound.workers.dev. One Worker serves the built site and the `/api` routes; data lives in a Cloudflare D1 (SQLite) database.
 
-## Redeploying the web app (Cloudflare)
+## Deploying the app
 
 From `web/`, after `npx wrangler login`:
 
 1. `npm ci && npm test && npm run build`
-2. `npx wrangler deploy` — uses `web/wrangler.jsonc` (Worker `dist/server/index.js`, assets `dist/client`, D1 database `surround-sound-rooms` bound as `DB`).
-3. First time only: `npx wrangler d1 migrations apply surround-sound-rooms --remote` creates the room tables, and `npx wrangler secret put YOUTUBE_API_KEY` stores the YouTube key as a server secret.
+2. `npx wrangler deploy`. This uses `web/wrangler.jsonc`: Worker `dist/server/index.js`, static assets `dist/client`, and the D1 database `surround-sound-rooms` bound as `DB`.
 
-The key lives only in Cloudflare's secret store. It is never in the repository or the frontend build.
+First-time setup, or after adding a file to `web/migrations/`:
 
-The `docs/` folder is a static project showcase. To publish it with GitHub Pages, open repository **Settings → Pages**, set Source to **Deploy from a branch**, select `main` and `/docs`, then Save. GitHub will provide the resulting public site URL. The landing page launches the full hosted player. GitHub Pages alone cannot provide the room API or a D1 database.
+- `npx wrangler d1 migrations apply surround-sound-rooms --remote` creates or updates the tables.
+- `npx wrangler secret put YOUTUBE_API_KEY` stores the YouTube Data API key as a server secret (optional; without it, search falls back to featured videos).
 
-Run the full web edition locally with the setup in the root README. Keep environment variables such as `YOUTUBE_API_KEY` on the server. Do not commit credentials.
+The key lives only in Cloudflare's secret store. It is never in the repository or in the frontend build.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` installs dependencies, runs the tests and builds the app on every push and pull request.
+
+## Project showcase (GitHub Pages)
+
+`docs/` is a static overview page. To publish it, open the repository's **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/docs`, and save. GitHub Pages serves only that page; the app itself, with its API and database, runs on Cloudflare.
