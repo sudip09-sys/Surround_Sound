@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AudioLines, ExternalLink, Link2, ListPlus, ListStart, Play, Search, Youtube } from 'lucide-react';
+import { AudioLines, ExternalLink, Info, Link2, ListPlus, ListStart, Play, Search, X, Youtube } from 'lucide-react';
 import { formatTime } from './catalog';
 import { featuredVideos, parseYouTubeLink, youtubeMusicSearch, youtubeWatch } from './youtube.js';
 
@@ -13,9 +13,28 @@ export function YouTubeMusic({ isGuest, currentId, playing, onPlay, onPlayNext, 
   const [linkError, setLinkError] = useState('');
   const [search, setSearch] = useState(null);
   const [searching, setSearching] = useState(false);
+  // null = still checking, true = server has a YouTube API key, false = curated list only
+  const [searchEnabled, setSearchEnabled] = useState(null);
+  const [hideHelp, setHideHelp] = useState(false);
   const currentRequest = useRef(null);
+  const linkInput = useRef(null);
 
   useEffect(() => () => currentRequest.current?.abort(), []);
+
+  // An empty query costs no API quota and tells us whether full search is available.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/youtube/search?q=', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : { enabled: false })
+      .then(payload => setSearchEnabled(Boolean(payload.enabled)))
+      .catch(() => { if (!controller.signal.aborted) setSearchEnabled(false); });
+    return () => controller.abort();
+  }, []);
+
+  function focusLink() {
+    linkInput.current?.focus();
+    linkInput.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
 
   const tokens = (search?.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
   const suggestions = featuredVideos.filter(video =>
@@ -51,6 +70,7 @@ export function YouTubeMusic({ isGuest, currentId, playing, onPlay, onPlayNext, 
       if (!response.ok) throw new Error('Search unavailable');
       const payload = await response.json();
       setSearch({ query: term, online: payload.enabled, items: payload.items });
+      setSearchEnabled(Boolean(payload.enabled));
     } catch {
       if (!controller.signal.aborted) setSearch({
         query: term, error: 'YouTube search is temporarily unavailable. You can search on YouTube Music and paste a track link.',
@@ -68,12 +88,32 @@ export function YouTubeMusic({ isGuest, currentId, playing, onPlay, onPlayNext, 
 
     {isGuest && <p className="muted" role="status">You’re a guest in a Shared Room. The host chooses what plays.</p>}
 
+    {searchEnabled === false && !hideHelp && <section className="search-help" aria-labelledby="search-help-title">
+      <div className="search-help-heading">
+        <Info size={20} aria-hidden="true" />
+        <h2 id="search-help-title">Search only covers the featured songs here</h2>
+        <button type="button" className="icon-button" aria-label="Hide these steps" title="Hide" onClick={() => setHideHelp(true)}><X size={17} /></button>
+      </div>
+      <p>Full YouTube search isn’t set up on this server yet. You can still play almost any song in three steps:</p>
+      <ol>
+        <li><strong>Find the song</strong> on YouTube Music.</li>
+        <li><strong>Copy its link</strong>: Share → Copy link, or copy the address bar.</li>
+        <li><strong>Paste it</strong> in the link box below and press Play.</li>
+      </ol>
+      <div className="button-row">
+        <a className="primary" href={query.trim() ? youtubeMusicSearch(query.trim()) : 'https://music.youtube.com/'} target="_blank" rel="noreferrer">
+          Open YouTube Music <ExternalLink size={15} /></a>
+        <button type="button" className="secondary" onClick={focusLink} disabled={isGuest}><Link2 size={15} /> Paste a link</button>
+      </div>
+    </section>}
+
     <div className="youtube-forms">
       <form className="surface" onSubmit={searchMusic}>
         <label htmlFor="youtube-search">Find a song or artist</label>
         <div className="youtube-form-row">
           <input id="youtube-search" type="search" maxLength={120} value={query}
-            onChange={event => setQuery(event.target.value)} placeholder="e.g. Sushant KC" />
+            onChange={event => setQuery(event.target.value)}
+            placeholder={searchEnabled === false ? 'Search the featured songs' : 'e.g. Sushant KC'} />
           <button className="secondary" type="submit"><Search size={16} /> Search</button>
         </div>
         <a className="source-link" href={query.trim() ? youtubeMusicSearch(query.trim()) : 'https://music.youtube.com/'}
@@ -83,7 +123,7 @@ export function YouTubeMusic({ isGuest, currentId, playing, onPlay, onPlayNext, 
       <form className="surface" onSubmit={openLink}>
         <label htmlFor="youtube-link">YouTube or YouTube Music link</label>
         <div className="youtube-form-row">
-          <input id="youtube-link" type="text" inputMode="url" maxLength={600} value={link}
+          <input id="youtube-link" ref={linkInput} type="text" inputMode="url" maxLength={600} value={link}
             onChange={event => { setLink(event.target.value); setLinkError(''); }}
             placeholder="https://music.youtube.com/watch?v=…" required />
           <button className="secondary" type="submit" disabled={isGuest}><Link2 size={16} /> Play</button>

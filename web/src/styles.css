@@ -376,3 +376,18 @@ button.youtube-cover:disabled { cursor: default; }
 .youtube-length { position: absolute; left: 6px; bottom: 6px; padding: 1px 5px; border-radius: 4px; background: #000c; color: #f3f3ec; font-size: 10px; font-variant-numeric: tabular-nums; }
 .youtube-actions { display: flex; gap: 2px; margin-top: 2px; }
 .youtube-actions a.icon-button { text-decoration: none; }
+
+/* YouTube page: setup banner when full search is unavailable */
+.search-help { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid #70815a; border-left: 4px solid var(--accent); border-radius: 12px; background: linear-gradient(120deg, #26301f, #1d221a 70%); }
+.search-help-heading { display: flex; align-items: center; gap: 10px; }
+.search-help-heading > svg { color: var(--accent); flex: none; }
+.search-help-heading h2 { font-size: 18px; flex: 1; }
+.search-help > p { color: #d6ddcf; font-size: 14px; }
+.search-help ol { margin: 0; padding-left: 22px; display: grid; gap: 5px; color: #d6ddcf; font-size: 14px; }
+.search-help ol strong { color: #f3f3ec; }
+.search-help a.primary { text-decoration: none; }
+@media (max-width: 640px) {
+  .search-help { padding: 13px; }
+  .search-help-heading h2 { font-size: 16px; }
+  .search-help > p, .search-help ol { font-size: 13px; }
+}
