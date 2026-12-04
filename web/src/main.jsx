@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Activity, ArrowDown, ArrowRight, ArrowUp, AudioLines, Check, ChevronRight, CircleHelp, ExternalLink,
   Compass, Disc3, Headphones, Heart, Library, ListMusic, ListPlus, ListStart, Link2, Mic2, Pause, Play, Plus,
-  Repeat2, Search, Shuffle, SkipBack, SkipForward, SlidersHorizontal, Timer, Users, Volume2, VolumeX, X, Youtube,
+  Repeat2, Search, Shuffle, SkipBack, SkipForward, SlidersHorizontal, Timer, UserRound, Users, Volume2, VolumeX, X, Youtube,
 } from 'lucide-react';
 import { byId, createMix, formatTime, isYouTubeTrackId, moods, tracks } from './catalog';
 import { youtubeTrack } from './youtube.js';
@@ -20,6 +20,8 @@ import { Art, IconButton, artUrl } from './components/common';
 import { LyricsPanel } from './components/LyricsPanel';
 import { SoundPanel } from './components/SoundPanel';
 import { StatsPage, dayKey } from './components/StatsPage';
+import { AccountPage, syncLabel } from './components/AccountPage';
+import { useAccount } from './useAccount';
 import './styles.css';
 
 const nav = [
@@ -75,6 +77,17 @@ function App() {
   const isGuest = Boolean(room.room && !room.room.key);
   const searchInput = useRef(null);
   const playlistDetails = playlists.find(item => item.id === libraryTab);
+  // Everything that is saved to an account (same key order as library.js).
+  const library = { liked, playlists, recent, daily, sessions, tracks: online.remembered };
+  const account = useAccount(library, data => {
+    setLiked(data.liked);
+    setPlaylists(data.playlists);
+    setRecent(data.recent);
+    setDaily(data.daily);
+    setSessions(data.sessions);
+    online.replaceRemembered(data.tracks);
+  });
+  const firstName = account.user?.name.split(' ')[0];
 
   useEffect(() => {
     if (!notice) return;
@@ -462,6 +475,11 @@ function App() {
         <div><span>Your playlists</span><IconButton icon={Plus} label="Create playlist" onClick={() => openPlaylist()} /></div>
         {playlists.slice(0, 6).map(list => <button key={list.id} onClick={() => { setLibraryTab(list.id); navigate('Library'); }}><ListMusic size={15} />{list.name}</button>)}
       </div>
+      <button className={`sidebar-account ${page === 'Account' ? 'active' : ''}`} onClick={() => navigate('Account')}>
+        <span className="account-avatar small" aria-hidden="true">{account.user ? account.user.name.slice(0, 1).toUpperCase() : <UserRound size={15} />}</span>
+        <span><strong>{account.user ? account.user.name : 'Sign in'}</strong>
+          <small>{account.user ? syncLabel(account.sync) : 'Save your library to the cloud'}</small></span>
+      </button>
       <button className="sidebar-footer" onClick={() => navigate('Shared Rooms')}><Headphones size={16} /> <span>{room.room ? `Room ${room.room.code}` : 'Listen with a friend'}</span></button>
     </aside>
 
@@ -470,6 +488,9 @@ function App() {
       {page !== 'YouTube' && <label className="search"><Search size={18} /><input ref={searchInput} type="search" maxLength={140} placeholder="Search tracks or artists"
         aria-label="Search tracks or artists" value={query} onChange={event => { setQuery(event.target.value); navigate('Discover'); }} /><kbd>/</kbd></label>}
       <button className="top-room" aria-label={room.room ? 'In a room' : 'Listen together'} onClick={() => navigate('Shared Rooms')}><Users size={17} /><span>{room.room ? 'In a room' : 'Listen together'}</span></button>
+      <button className="top-account" aria-label={account.user ? `Account: ${account.user.name}` : 'Sign in'} onClick={() => navigate('Account')}>
+        {account.user ? <span className="account-avatar small" aria-hidden="true">{account.user.name.slice(0, 1).toUpperCase()}</span> : <UserRound size={17} />}
+        <span>{account.user ? firstName : 'Sign in'}</span></button>
     </header>
 
     <main className="content">
@@ -519,7 +540,8 @@ function App() {
         playing={playing} onPlay={playVideos} onPlayNext={queueVideoNext} onSave={saveVideo} />}
 
       {page === 'Library' && <section className="page-stack">
-        <div className="page-intro"><div><h1>Your library</h1><p>Saved in this browser only. Clearing site data or switching devices starts a fresh library.</p></div>
+        <div className="page-intro"><div><h1>Your library</h1><p>{account.user ? <>Synced to your account · {syncLabel(account.sync)}</>
+          : <>Saved in this browser. <button className="text-button inline" onClick={() => navigate('Account')}>Sign in</button> to keep it on every device.</>}</p></div>
           <button className="primary" onClick={() => openPlaylist()}><Plus size={18} /> New playlist</button></div>
         <div className="filters library-tabs">{['Liked songs', 'Recently played', ...playlists.map(list => list.id)].map(tab =>
           <button key={tab} className={libraryTab === tab ? 'pill pressed' : 'pill'} onClick={() => setLibraryTab(tab)}>
@@ -579,6 +601,9 @@ function App() {
       </section>}
 
       {page === 'Listening Stats' && <StatsPage daily={daily} sessions={sessions} />}
+
+      {page === 'Account' && <AccountPage account={account}
+        counts={{ liked: liked.length, playlists: playlists.length, sessions: sessions.length }} />}
     </main>
 
     <aside className={`right-panel ${mobilePanel ? 'open' : ''} ${isVideo ? 'with-video' : ''}`} aria-label="Now playing">

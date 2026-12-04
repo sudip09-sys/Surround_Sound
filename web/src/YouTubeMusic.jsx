@@ -69,13 +69,14 @@ export function YouTubeMusic({ isGuest, currentId, playing, onPlay, onPlayNext, 
     setSearching(true);
     try {
       const response = await fetch(`/api/youtube/search?${new URLSearchParams({ q: term })}`, { signal: controller.signal });
-      if (!response.ok) throw new Error('Search unavailable');
-      const payload = await response.json();
+      const payload = await response.json().catch(() => ({}));
+      // 429 = the server's search limit; its message says what to do instead.
+      if (!response.ok) throw new Error(response.status === 429 ? payload.error : '');
       setSearch({ query: term, online: payload.enabled, items: payload.items });
       setSearchEnabled(Boolean(payload.enabled));
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) setSearch({
-        query: term, error: 'YouTube search is temporarily unavailable. You can search on YouTube Music and paste a track link.',
+        query: term, error: error.message || 'YouTube search is temporarily unavailable. You can search on YouTube Music and paste a track link.',
       });
     } finally {
       if (!controller.signal.aborted) setSearching(false);

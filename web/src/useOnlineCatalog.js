@@ -65,6 +65,7 @@ export function useOnlineCatalog(query) {
 
   return {
     ...feed, loading: feed.loading || feed.query !== query, catalog, remember, resolveQueue, add, update,
+    remembered, replaceRemembered: setRemembered,
     retry: () => setRetry(value => value + 1),
   };
 }

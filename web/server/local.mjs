@@ -1,9 +1,25 @@
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
-import { roomsApi } from './rooms.js';
-import { youtubeSearch } from './youtube.js';
+import { handleApi } from './api.js';
 
+const migrations = new URL('../drizzle/', import.meta.url);
+
+/** Apply each drizzle/*.sql file once, in order (the same files `wrangler d1 migrations apply` uses). */
+function migrate(database) {
+  database.exec('CREATE TABLE IF NOT EXISTS local_migrations (name TEXT PRIMARY KEY)');
+  // Databases made before migrations were tracked already have the first one.
+  if (database.prepare("SELECT 1 FROM sqlite_master WHERE name = 'rooms'").get()) {
+    database.prepare('INSERT OR IGNORE INTO local_migrations VALUES (?)').run('0000_rooms.sql');
+  }
+  for (const name of readdirSync(migrations).filter(file => file.endsWith('.sql')).sort()) {
+    if (database.prepare('SELECT 1 FROM local_migrations WHERE name = ?').get(name)) continue;
+    database.exec(readFileSync(new URL(name, migrations), 'utf8'));
+    database.prepare('INSERT INTO local_migrations VALUES (?)').run(name);
+  }
+}
+
+/** A SQLite database with the small part of Cloudflare D1's API the app uses. */
 export function openDatabase(filename = process.env.SURROUND_DB) {
   if (!filename) {
     mkdirSync('.surround-local', { recursive: true });
@@ -11,9 +27,7 @@ export function openDatabase(filename = process.env.SURROUND_DB) {
   }
   const database = new DatabaseSync(filename);
   database.exec('PRAGMA foreign_keys = ON');
-  if (!database.prepare("SELECT 1 FROM sqlite_master WHERE name = 'rooms'").get()) {
-    database.exec(readFileSync(new URL('../drizzle/0000_rooms.sql', import.meta.url), 'utf8'));
-  }
+  migrate(database);
   return {
     close: () => database.close(),
     prepare(sql) {
@@ -31,29 +45,26 @@ export function openDatabase(filename = process.env.SURROUND_DB) {
   };
 }
 
+/** Express/Connect-style middleware that serves /api/ during `vite dev` and `vite preview`. */
 export function roomMiddleware(database) {
   return async (req, res, next) => {
     if (!req.url?.startsWith('/api/')) return next();
-    try {
-      const headers = new Headers(req.headersDistinct);
-      for (const [name, value] of Object.entries(req.headers)) {
-        if (!Array.isArray(value) && value !== undefined) headers.set(name, value);
-      }
-      const protocol = req.headers['x-forwarded-proto']?.split(',')[0] || 'http';
-      const request = new Request(new URL(req.url, `${protocol}://${req.headers.host}`), {
-        method: req.method,
-        headers,
-        ...(['GET', 'HEAD'].includes(req.method) ? {} : { body: Readable.toWeb(req), duplex: 'half' }),
-      });
-      const response = new URL(request.url).pathname === '/api/youtube/search'
-        ? await youtubeSearch(request, process.env.YOUTUBE_API_KEY)
-        : await roomsApi(request, database);
-      res.writeHead(response.status, Object.fromEntries(response.headers));
-      res.end(Buffer.from(await response.arrayBuffer()));
-    } catch (error) {
-      console.error(error);
-      res.writeHead(500, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ error: 'The room service is unavailable. Try again.' }));
+    const headers = new Headers();
+    for (const [name, value] of Object.entries(req.headers)) {
+      if (!Array.isArray(value) && value !== undefined) headers.set(name, value);
     }
+    const protocol = req.headers['x-forwarded-proto']?.split(',')[0] || 'http';
+    const request = new Request(new URL(req.url, `${protocol}://${req.headers.host}`), {
+      method: req.method,
+      headers,
+      ...(['GET', 'HEAD'].includes(req.method) ? {} : { body: Readable.toWeb(req), duplex: 'half' }),
+    });
+    const response = await handleApi(request, database, { YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY });
+    // Node merges repeated headers; keep Set-Cookie as its own header.
+    const out = Object.fromEntries(response.headers);
+    const cookies = response.headers.getSetCookie?.() ?? [];
+    if (cookies.length) out['set-cookie'] = cookies;
+    res.writeHead(response.status, out);
+    res.end(Buffer.from(await response.arrayBuffer()));
   };
 }
