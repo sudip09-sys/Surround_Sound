@@ -23,8 +23,12 @@ export function isAudiusId(id) {
   return typeof id === 'string' && /^audius-[A-Za-z0-9]{3,16}$/.test(id);
 }
 
+export function isYouTubeTrackId(id) {
+  return typeof id === 'string' && /^yt-[A-Za-z0-9_-]{11}$/.test(id);
+}
+
 export function isPlayableId(id) {
-  return typeof id === 'string' && (Object.hasOwn(byId, id) || isAudiusId(id));
+  return typeof id === 'string' && (Object.hasOwn(byId, id) || isAudiusId(id) || isYouTubeTrackId(id));
 }
 
 export function formatTime(seconds) {

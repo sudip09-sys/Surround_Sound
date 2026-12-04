@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { byId, isAudiusId } from './catalog.js';
+import { byId, isAudiusId, isYouTubeTrackId } from './catalog.js';
+import { youtubeTrack } from './youtube.js';
 import { resolveAudius, searchAudius } from './audius.js';
 import { useSaved } from './usePlayer.js';
 
@@ -39,7 +40,21 @@ export function useOnlineCatalog(query) {
     setRemembered(data => ({ ...data, [id]: catalog[id] }));
   }
 
+  /** Add YouTube (or other external) tracks so they can be queued, liked and saved. */
+  function add(list) {
+    collect(list);
+  }
+
+  /** Replace a track's details (e.g. the real YouTube title once the video loads). */
+  function update(track) {
+    collect([track]);
+    if (remembered[track.id]) setRemembered(data => ({ ...data, [track.id]: track }));
+  }
+
   function resolveQueue(ids) {
+    const placeholders = [...new Set(ids)].filter(id => isYouTubeTrackId(id) && !catalog[id])
+      .map(id => youtubeTrack({ id: id.slice(3), title: 'YouTube video', artist: 'YouTube' }));
+    collect(placeholders);
     const now = Date.now();
     const outstanding = [...new Set(ids)].filter(id =>
       isAudiusId(id) && !catalog[id] && (requests.current.get(id) ?? 0) <= now);
@@ -49,7 +64,7 @@ export function useOnlineCatalog(query) {
   }
 
   return {
-    ...feed, loading: feed.loading || feed.query !== query, catalog, remember, resolveQueue,
+    ...feed, loading: feed.loading || feed.query !== query, catalog, remember, resolveQueue, add, update,
     retry: () => setRetry(value => value + 1),
   };
 }
