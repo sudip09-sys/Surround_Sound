@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c100f">
+<meta name="description" content="Surround Sound — synchronized listening, lyrics, and intentional study mixes. Computer Engineering final project by Sudip Sah.">
+<title>Surround Sound — Project Overview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><a href="#top" class="brand"><span class="mark">◉</span> Surround<span class="muted">Sound</span></a><nav><a href="#features">Features</a><a href="#platforms">Platforms</a><a href="#architecture">Architecture</a><a href="https://github.com/sudip09-sys/Surround_Sound">GitHub</a></nav><a class="launch" href="https://night-warranty-sudip.sudipshah402.chatgpt.site">Launch app</a></header>
+<main id="top">
+<section class="hero">
+<div class="hero-copy"><p class="eyebrow">GACHON UNIVERSITY · COMPUTER ENGINEERING</p><h1>Find your<br> <em>frequency.</em></h1><p class="lead">One place to discover music, share a listening room, and build a soundtrack for your focus.</p><div class="actions"><a class="button" href="https://night-warranty-sudip.sudipshah402.chatgpt.site">Open live player</a><a class="button outline" href="https://github.com/sudip09-sys/Surround_Sound">View source</a></div><p class="small">By Sudip Sah · Web edition available · Native source preview</p></div>
+<div class="deck" aria-label="Original project album artwork"><div class="deck-header"><span>NOW IN ROTATION</span><span>01 — 03</span></div><div class="art"><img src="assets/after-hours.webp" alt="Night road, After Hours artwork"><span class="art-label">AFTER HOURS<br><small>Low Meridian · Downtempo</small></span></div><div class="track"><span class="play">▶</span><div><strong>Last Train Home</strong><small>Low Meridian · Original demo</small></div><span class="duration">2:48</span></div><div class="progress"><i></i></div><div class="deck-foot"><span>01:16</span><span>02:48</span></div><p class="small">Illustrative album card — launch the app to listen.</p></div>
+</section>
+<section class="metrics"><div><strong>6 / 6</strong><span>Automated web tests passed</span></div><div><strong>3</strong><span>Study moods</span></div><div><strong>2</strong><span>Timed demo lyric tracks</span></div><div><strong>Web</strong><span>Live playable edition</span></div></section>
+<section id="features"><p class="eyebrow">01 / EXPERIENCE</p><h2>Built around the way you listen.</h2><div class="cards">
+<article><span class="badge">DISCOVER</span><img src="assets/signal.webp" alt="Deep Focus cover"><h3>Real music discovery</h3><p>Explore Audius releases, real artists, and playable public tracks. Open eligible YouTube videos in the official embedded player.</p></article>
+<article><span class="badge">TOGETHER</span><img src="assets/amber.webp" alt="Night Drive cover"><h3>Shared listening rooms</h3><p>Invite friends with a room code. Synchronize play, pause and seeking through a timestamped room service.</p></article>
+<article><span class="badge">FOCUS</span><img src="assets/still-water.webp" alt="Slow Mornings cover"><h3>Music with intention</h3><p>Build a 25- or 50-minute mood-based instrumental mix with a study timer, queue preview and session history.</p></article>
+</div></section>
+<section id="platforms"><p class="eyebrow">02 / PLATFORMS</p><h2>One project. Separate editions.</h2><div class="platforms"><article><span class="state live">LIVE WEB DEMO</span><h3>Browser</h3><p>React, Vite, SQLite locally and Cloudflare D1 when hosted. Play music, manage playlists and test rooms on two browsers.</p><a class="button" href="https://night-warranty-sudip.sudipshah402.chatgpt.site">Open web edition</a></article><article><span class="state pending">SOURCE AVAILABLE · BUILD PENDING</span><h3>Android &amp; desktop</h3><p>Credited SimpMusic v2.7.0 fork with Kotlin, Compose Multiplatform, Gradle and pinned core modules. Native binaries have not been verified.</p><a class="button outline" href="https://github.com/sudip09-sys/Surround_Sound/tree/main/native">Explore native source</a></article></div><figure><img src="assets/native-reference.png" alt="Static upstream SimpMusic Android and desktop screenshots with Surround Sound fork credit"><figcaption>Native interface reference from SimpMusic v2.7.0, not a screenshot of a verified Surround Sound build.</figcaption></figure></section>
+<section id="architecture"><p class="eyebrow">03 / ENGINEERING</p><h2>Under the surface.</h2><div class="architecture"><div><span>01</span><h3>React player</h3><p>Local audio + Audius · visible YouTube embeds · playlists and lyrics</p></div><div class="connector" aria-hidden="true">→</div><div><span>02</span><h3>Room API</h3><p>Host authorization · timestamped playback state · guest polling</p></div><div class="connector" aria-hidden="true">→</div><div><span>03</span><h3>Room storage</h3><p>SQLite in development · Cloudflare D1 in the hosted edition</p></div></div><div class="setup"><div><h3>Run locally</h3><p>Node.js 22.13+ and Git. For native setup, use the repository README.</p></div><pre>git clone https://github.com/sudip09-sys/Surround_Sound.git
+cd Surround_Sound/web
+npm ci
+npm test
+npm run dev</pre></div></section>
+<section class="closing"><p class="eyebrow">FINAL PROJECT / SUDIP SAH</p><h2>Hear what we built.</h2><a class="button" href="https://night-warranty-sudip.sudipshah402.chatgpt.site">Launch Surround Sound</a></section>
+</main>
+<footer><div><strong>Surround Sound</strong><p>Computer Engineering · Gachon University</p></div><p>Native edition credited to <a href="https://github.com/maxrave-dev/SimpMusic">SimpMusic and contributors</a> under GPL-3.0. Web and native implementations are separate.</p></footer>
+</body>
+</html>

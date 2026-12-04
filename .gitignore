@@ -1,0 +1,14 @@
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+**/node_modules/
+**/dist/
+**/.gradle/
+**/.kotlin/
+**/build/
+**/local.properties
+**/*.jks
+**/*.keystore
+**/.surround-local/

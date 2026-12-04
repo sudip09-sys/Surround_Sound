@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.surround-local/
+.env
+*.log

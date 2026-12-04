@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1110"/><stop offset="1" stop-color="#202e24"/></linearGradient><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#a2b3a4" stroke-opacity=".10"/></pattern><linearGradient id="ring" x2="1" y2="1"><stop stop-color="#d4ff79"/><stop offset="1" stop-color="#4a7952"/></linearGradient></defs>
+<rect width="1200" height="420" rx="28" fill="url(#bg)"/><rect width="1200" height="420" rx="28" fill="url(#grid)"/>
+<g transform="translate(925 210)" fill="none" stroke="url(#ring)"><circle r="160" stroke-width="1" opacity=".45"/><circle r="134" stroke-width="2" opacity=".7"/><circle r="101" stroke-width="8"/><circle r="65" stroke-width="1" opacity=".6"/><circle r="18" fill="#caff77" stroke="none"/><path stroke-width="7" stroke-linecap="round" d="M-42 -20V20M-21 -47V47M0 -63V63M21 -47V47M42 -20V20"/></g>
+<text x="65" y="85" fill="#caff77" font-family="Arial,sans-serif" font-size="18" font-weight="bold" letter-spacing="5">COMPUTER ENGINEERING / FINAL PROJECT</text>
+<text x="58" y="205" fill="#f4f9f3" font-family="Arial,sans-serif" font-size="111" font-weight="bold" letter-spacing="-7">Surround</text><text x="61" y="310" fill="#caff77" font-family="Arial,sans-serif" font-size="115" font-weight="bold" letter-spacing="-7">Sound.</text>
+<text x="66" y="367" fill="#b7c9b8" font-family="Arial,sans-serif" font-size="24" letter-spacing="1">LISTEN TOGETHER. FIND YOUR FOCUS.</text>
+</svg>
