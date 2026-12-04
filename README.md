@@ -16,7 +16,7 @@
 
 | Edition | Technology | Status |
 | --- | --- | --- |
-| Web | React 19 · Vite · JavaScript · SQLite / Cloudflare D1 | Live; 12 automated tests passed |
+| Web | React 19 · Vite · JavaScript · SQLite / Cloudflare D1 | Live; 13 automated tests and 42 live browser checks passed |
 | Android | Kotlin · Compose Multiplatform · Gradle | Source available; APK not yet verified |
 | Desktop | Kotlin · Compose Multiplatform · libmpv | Source available; installer not yet verified |
 
@@ -119,12 +119,18 @@ Host state is written with a server timestamp; guests poll the room service and 
 ## Testing / current limits
 
 - Web unit tests: **13 passed** (rooms including YouTube track IDs, study mixes, lyrics, Audius metadata, YouTube link parsing, search filtering and song lengths, YouTube tracks, HTTP Range responses, guest sync decisions, queue edits, equalizer and sleep-timer helpers).
-- YouTube tracks, checked in desktop Chrome (automated, 2026-12-04, local build): a featured video loaded in the official player and its time advanced; the player bar paused it; **Play next** put a video after a built-in track; a video saved to a playlist survived refresh; a room guest loaded the same video (host 0:08, guest 0:07); switching the host back to a built-in track hid the video on both sides. Not tested: real phones, ads, or search with a live API key.
-- Seeking fix: the live host served MP3s without HTTP Range support, so lyric jumps and room seeks did not move playback. The Worker now answers Range requests for `/audio/*` files, and the player falls back to an in-memory copy of a built-in track when the host still cannot seek. Verified in Chrome against a local server that ignores Range: lyric jump landed at 0:27, and a guest followed host seek, pause and resume within 0.05 s.
 - Web production build: **passed**.
-- Live browser smoke test (2026-12-04): built-in audio and the synced lyrics panel loaded for **Last Train Home**; an Audius track streamed and its playback position advanced.
-- On the public deployment, a second tab joined a room by code, followed the host from **Last Train Home** to **Soft Circuit**, and received the paused playback position. Guest playback may require **Enable room audio**. YouTube embeds are not covered by this room test.
-- **Adventure of a Lifetime** played in the official YouTube embed. Searching for Coldplay used the curated fallback, not full catalog search. Physical iPhone behavior was not tested.
+- **Live site, verified 2026-12-04** with automated desktop Chrome against https://night-warranty-sudip.sudipshah402.chatgpt.site — **42 of 42 checks passed**:
+  - **Discover:** the showcase **Launch app** button opens the live app; an Audius track streamed and its elapsed time advanced.
+  - **Timed lyrics:** clicking the 0:27 line of **Last Train Home** moved playback to 0:27 and highlighted that line. Tracks without lyrics show a clear empty state.
+  - **Shared rooms:** a guest in a phone-sized window joined by code, tapped **Enable room audio**, and followed the host's track change (**Last Train Home** → **Soft Circuit**), seek, pause and resume within 0.15 s; closing the room returned the guest with a message.
+  - **Study Mode:** a 25-minute session started and its timer counted down with audio playing.
+  - **Library:** a playlist survived a page refresh (stored in this browser only).
+  - **Sound and queue:** equalizer presets, sleep timer, **Play next** and **Clear** worked; a failed Audius stream offered **Play a built-in track**.
+  - **YouTube:** featured videos played in YouTube's official player and their time advanced; the player bar paused them; a video queued after a built-in track and saved to a playlist survived refresh; a room guest loaded the same video (host and guest both at 0:08); switching back to a built-in track hid the video for host and guest. Without a server key, search reported that full search is off and labelled its results as curated matches.
+  - **Layout:** no horizontal scrolling on any page at phone width; the YouTube player sits above the player bar on phones and above the Now Playing panel on desktop. (The 200 × 200 px minimum and the search-setup banner were measured on the local build of the same code.)
+- **Seeking:** the live host still answers audio Range requests with `200 OK` instead of `206`, so the Worker's Range handler is not reached there. The player's fallback (loading a built-in track into memory) makes seeking work anyway, as the lyric and room checks above show.
+- **Not tested:** real phones (including iPhone Safari), YouTube ads, full YouTube search with a live `YOUTUBE_API_KEY`, and rooms with more than one guest.
 - Native Gradle dependency/build errors blocked a verified installer. The native source is included, not an executable release.
 
 ## Credits & licensing
