@@ -27,7 +27,7 @@
 - **Synced lyrics** — Time-stamped original lyrics on two built-in spoken-word tracks.
 - **Study Mode** — Generate mood-based 25- or 50-minute instrumental queues, synchronize the study countdown, and track completed sessions.
 - **Personal library** — Favorites, playlists, queue reordering, recently played tracks, and local listening statistics.
-- **YouTube** — Play eligible video links through the official visible YouTube embed; full catalog search requires a server-side YouTube Data API key.
+- **YouTube** — Play eligible YouTube and YouTube Music links through the visible YouTube embed. Without a server-side YouTube Data API key, in-app search is limited to curated videos, with a link to continue searching on YouTube Music. This is not YouTube Music account or library integration.
 
 The live site has a room backend. GitHub Pages can host the project showcase, not the room database.
 
@@ -118,8 +118,9 @@ Host state is written with a server timestamp; guests poll the room service and 
 
 - Web unit tests: **6 passed** (rooms, study mixes, lyrics, Audius metadata, YouTube link parsing and search filtering).
 - Web production build: **passed**.
-- Previous two-tab tests verified host/guest sync, including a full-track Audius stream; the new public deployment should be retested before class.
-- YouTube embed playback and physical iPhone behavior have not been confirmed.
+- Live browser smoke test (2026-12-04): built-in audio and the synced lyrics panel loaded for **Last Train Home**; an Audius track streamed and its playback position advanced.
+- On the public deployment, a second tab joined a room by code, followed the host from **Last Train Home** to **Soft Circuit**, and received the paused playback position. Guest playback may require **Enable room audio**. YouTube embeds are not covered by this room test.
+- **Adventure of a Lifetime** played in the official YouTube embed. Searching for Coldplay used the curated fallback, not full catalog search. Physical iPhone behavior was not tested.
 - Native Gradle dependency/build errors blocked a verified installer. The native source is included, not an executable release.
 
 ## Credits & licensing
