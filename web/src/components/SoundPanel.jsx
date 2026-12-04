@@ -2,7 +2,7 @@ import { Moon, SlidersHorizontal } from 'lucide-react';
 import { formatTime } from '../catalog';
 import { EQ_LIMIT, eqBands, eqPresets, matchPreset, sleepOptions } from '../sound.js';
 
-export function SoundPanel({ eq, onEq, sleep, sleepLeft, onSleep }) {
+export function SoundPanel({ eq, onEq, sleep, sleepLeft, onSleep, videoActive = false }) {
   const preset = matchPreset(eq);
   const sleepLabel = !sleep ? 'Off' : sleep.mode === 'track' ? 'Stops after this track' : `Stops in ${formatTime(Math.ceil(sleepLeft))}`;
 
@@ -22,7 +22,9 @@ export function SoundPanel({ eq, onEq, sleep, sleepLeft, onSleep }) {
         <output>{value > 0 ? '+' : ''}{value} dB</output>
       </label>;
     })}</div>
-    <p className="muted sound-note">Applies to built-in tracks and Audius streams on this device.</p>
+    <p className="muted sound-note">{videoActive
+      ? 'YouTube videos play in YouTube’s own player, so the equalizer can’t change their sound. It applies to built-in tracks and Audius streams.'
+      : 'Applies to built-in tracks and Audius streams on this device.'}</p>
 
     <h3><Moon size={15} /> Sleep timer <span className="count" role="status">{sleepLabel}</span></h3>
     <div className="filters">{sleepOptions.map(option => {

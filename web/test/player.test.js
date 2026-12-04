@@ -63,6 +63,10 @@ test('guest sync follows host track changes, seeks, pauses and waits for a tap',
     appliedAt: 3000, currentTime: 93.4, paused: true });
   assert.equal(stillPaused.action, 'none');
 
+  // YouTube uses a looser drift limit: 1.5 s is fine, 2.5 s re-seeks.
+  assert.equal(planGuestSync({ ...base, currentTime: 29.1, driftLimit: 2 }).action, 'none');
+  assert.equal(planGuestSync({ ...base, currentTime: 28.1, driftLimit: 2 }).action, 'seek');
+
   const locked = planGuestSync({ ...base, enabled: false, appliedAt: 0 });
   assert.equal(locked.play, false);
   assert.equal(locked.needsTap, true);

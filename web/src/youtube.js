@@ -35,3 +35,29 @@ export function parseYouTubeLink(value) {
 export const youtubeEmbed = id => `https://www.youtube.com/embed/${id}?playsinline=1`;
 export const youtubeWatch = id => `https://www.youtube.com/watch?v=${id}`;
 export const youtubeMusicSearch = query => `https://music.youtube.com/search?${new URLSearchParams({ q: query })}`;
+
+// A YouTube video as a Surround Sound track. Playback uses the official IFrame player.
+export function youtubeTrack(video) {
+  const duration = Number(video.duration);
+  return {
+    id: `yt-${video.id}`,
+    videoId: video.id,
+    provider: 'YouTube',
+    title: String(video.title || 'YouTube video').slice(0, 180),
+    artist: String(video.artist || 'YouTube').slice(0, 100),
+    genre: 'YouTube',
+    duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
+    art: 'after-hours',
+    artwork: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+    sourcePage: youtubeWatch(video.id),
+    moods: [],
+  };
+}
+
+// ISO 8601 durations from the YouTube Data API, e.g. PT1H2M3S.
+export function parseIsoDuration(value) {
+  const match = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(value ?? '');
+  if (!match) return 0;
+  const [, d = 0, h = 0, m = 0, s = 0] = match;
+  return Number(d) * 86400 + Number(h) * 3600 + Number(m) * 60 + Number(s);
+}

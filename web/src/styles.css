@@ -332,3 +332,47 @@ input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border: 0; back
   .guest-banner .primary { white-space: nowrap; padding: 0 10px; font-size: 12px; margin-left: auto; }
   .sound-section .filters .pill { min-height: 30px; padding: 4px 8px; }
 }
+
+/* YouTube player dock: YouTube's official player, kept visible while a video is the current track */
+.video-dock { display: none; position: fixed; z-index: 4; background: #191d17; }
+.video-dock.show { display: block; }
+.video-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.video-label > span { display: inline-flex; align-items: center; gap: 6px; }
+.video-label > span svg { color: var(--accent); }
+.video-label .source-link { margin: 0; }
+.video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 9px; overflow: hidden; background: #050605; }
+.video-frame iframe, .video-frame > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* YouTube requires an embedded player of at least 200 x 200 px. */
+@media (min-width: 951px) {
+  .video-dock { --video-h: max(200px, calc((var(--panel-width) - 38px) * 9 / 16)); top: 0; right: 0; width: var(--panel-width); padding: 16px 19px 12px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .video-dock .video-frame { aspect-ratio: auto; height: var(--video-h); }
+  .right-panel.with-video { top: calc(max(200px, (var(--panel-width) - 38px) * 9 / 16) + 58px); }
+  .right-panel.with-video .now-art { display: none; }
+}
+@media (max-width: 1120px) and (min-width: 951px) {
+  .video-dock { --video-h: max(200px, calc((var(--panel-width) - 26px) * 9 / 16)); padding-left: 13px; padding-right: 13px; }
+  .right-panel.with-video { top: calc(max(200px, (var(--panel-width) - 26px) * 9 / 16) + 58px); }
+}
+@media (max-width: 950px) {
+  .video-dock { right: 12px; bottom: calc(var(--bar-height) + 10px); width: min(400px, calc(100vw - 24px)); padding: 8px 8px 9px; border: 1px solid #3a4334; border-radius: 12px; box-shadow: 0 10px 28px #000a; }
+  .video-frame { aspect-ratio: auto; height: 200px; }
+  .app.with-video { padding-bottom: calc(var(--bar-height) + 262px); }
+  .right-panel.with-video .now-art { display: none; }
+  .right-panel.with-video { bottom: calc(var(--bar-height) + 252px); }
+  .with-video .toast, .with-video .guest-banner { bottom: calc(var(--bar-height) + 262px); }
+}
+@media (max-width: 640px) {
+  .video-dock { bottom: calc(var(--bar-height) + var(--nav-height) + env(safe-area-inset-bottom) + 6px); }
+  .app.with-video { padding-bottom: calc(var(--bar-height) + var(--nav-height) + env(safe-area-inset-bottom) + 262px); }
+  .right-panel.with-video { bottom: calc(var(--bar-height) + var(--nav-height) + env(safe-area-inset-bottom) + 252px); }
+  .with-video .toast, .with-video .guest-banner { bottom: calc(var(--bar-height) + var(--nav-height) + env(safe-area-inset-bottom) + 260px); }
+}
+
+/* YouTube cards: play, queue, save */
+.youtube-video.current { border-color: var(--accent); }
+.youtube-video:hover { border-color: #70815a; }
+button.youtube-cover { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; }
+button.youtube-cover:disabled { cursor: default; }
+.youtube-length { position: absolute; left: 6px; bottom: 6px; padding: 1px 5px; border-radius: 4px; background: #000c; color: #f3f3ec; font-size: 10px; font-variant-numeric: tabular-nums; }
+.youtube-actions { display: flex; gap: 2px; margin-top: 2px; }
+.youtube-actions a.icon-button { text-decoration: none; }

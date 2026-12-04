@@ -1,32 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Link2, Play, Search, X, Youtube } from 'lucide-react';
-import { featuredVideos, parseYouTubeLink, youtubeEmbed, youtubeMusicSearch, youtubeWatch } from './youtube.js';
+import { AudioLines, ExternalLink, Link2, ListPlus, ListStart, Play, Search, Youtube } from 'lucide-react';
+import { formatTime } from './catalog';
+import { featuredVideos, parseYouTubeLink, youtubeMusicSearch, youtubeWatch } from './youtube.js';
 
-export function YouTubeMusic({ inRoom, onOpenRooms, onOpenVideo }) {
+/**
+ * Find YouTube music videos and add them to the Surround Sound queue.
+ * Playback happens in the app's video dock, which uses YouTube's official player.
+ */
+export function YouTubeMusic({ isGuest, currentId, playing, onPlay, onPlayNext, onSave }) {
   const [query, setQuery] = useState('');
   const [link, setLink] = useState('');
   const [linkError, setLinkError] = useState('');
-  const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState(null);
   const [searching, setSearching] = useState(false);
   const currentRequest = useRef(null);
-  const playerPanel = useRef(null);
 
   useEffect(() => () => currentRequest.current?.abort(), []);
-  useEffect(() => {
-    if (selected) playerPanel.current?.scrollIntoView({ block: 'nearest' });
-  }, [selected]);
 
   const tokens = (search?.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
   const suggestions = featuredVideos.filter(video =>
     tokens.every(word => `${video.title} ${video.artist}`.toLowerCase().includes(word)));
   const videos = search?.online ? search.items : suggestions;
-
-  function selectVideo(video) {
-    setLinkError('');
-    if (!inRoom) onOpenVideo();
-    setSelected(video);
-  }
 
   function openLink(event) {
     event.preventDefault();
@@ -35,7 +29,8 @@ export function YouTubeMusic({ inRoom, onOpenRooms, onOpenVideo }) {
       setLinkError('Paste a link to an individual YouTube Music track or YouTube video.');
       return;
     }
-    selectVideo(featuredVideos.find(video => video.id === id) ?? { id, title: 'YouTube video', artist: '' });
+    setLinkError('');
+    onPlay([featuredVideos.find(video => video.id === id) ?? { id, title: 'YouTube video', artist: 'YouTube' }], 0);
   }
 
   async function searchMusic(event) {
@@ -67,27 +62,11 @@ export function YouTubeMusic({ inRoom, onOpenRooms, onOpenVideo }) {
 
   return <section className="page-stack youtube-page" aria-label="YouTube Music">
     <div className="page-intro">
-      <div><h1>YouTube Music</h1><p>Pick a music video or paste a track link to open the YouTube player.</p></div>
+      <div><h1>YouTube Music</h1><p>Find a song, then play it, queue it or save it to a playlist. Videos play in YouTube’s official player.</p></div>
       <Youtube size={33} aria-hidden="true" />
     </div>
 
-    {selected && <section className="surface youtube-player" ref={playerPanel} aria-label="YouTube player">
-      <div className="section-heading">
-        <div><h2>{selected.title}</h2>{selected.artist && <p>{selected.artist}</p>}</div>
-        <button type="button" className="icon-button" aria-label="Close YouTube player" onClick={() => setSelected(null)}><X size={18} /></button>
-      </div>
-      {inRoom
-        ? <div className="youtube-room-message">
-          <p>You’re in a Shared Room. Leave it to use the YouTube player here.</p>
-          <button className="secondary" type="button" onClick={onOpenRooms}>Back to Shared Rooms</button>
-        </div>
-        : <iframe key={selected.id} src={youtubeEmbed(selected.id)} title={`YouTube player: ${selected.title}`}
-          allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin" />}
-      <a className="source-link" href={youtubeWatch(selected.id)} target="_blank" rel="noreferrer">
-        Open on YouTube <ExternalLink size={13} />
-      </a>
-    </section>}
+    {isGuest && <p className="muted" role="status">You’re a guest in a Shared Room. The host chooses what plays.</p>}
 
     <div className="youtube-forms">
       <form className="surface" onSubmit={searchMusic}>
@@ -107,7 +86,7 @@ export function YouTubeMusic({ inRoom, onOpenRooms, onOpenVideo }) {
           <input id="youtube-link" type="text" inputMode="url" maxLength={600} value={link}
             onChange={event => { setLink(event.target.value); setLinkError(''); }}
             placeholder="https://music.youtube.com/watch?v=…" required />
-          <button className="secondary" type="submit"><Link2 size={16} /> Open</button>
+          <button className="secondary" type="submit" disabled={isGuest}><Link2 size={16} /> Play</button>
         </div>
         {linkError && <p className="form-error" role="alert">{linkError}</p>}
       </form>
@@ -122,17 +101,29 @@ export function YouTubeMusic({ inRoom, onOpenRooms, onOpenVideo }) {
     {!searching && search && !search.online && !search.error &&
       <p className="muted" role="status">In-app YouTube search is not enabled on this server, so these are matches from a curated list. Use <strong>Search on YouTube Music</strong> above for everything else, then paste the track link to play it here.</p>}
     {!searching && videos.length === 0 && <p className="muted">No matches in {search?.online ? 'YouTube search' : 'the curated list'}.{!search?.online && search && <> <a className="source-link" href={youtubeMusicSearch(search.query)} target="_blank" rel="noreferrer">Search “{search.query}” on YouTube Music <ExternalLink size={13} /></a></>}</p>}
+
     <div className="youtube-videos">
-      {videos.map(video => <button key={video.id} type="button" className="youtube-video"
-        onClick={() => selectVideo(video)} aria-label={`Open ${video.title} in the YouTube player`}
-        aria-pressed={selected?.id === video.id}>
-        <div className="youtube-cover">
-          <img loading="lazy" src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} alt="" />
-          <span><Play size={16} fill="currentColor" /></span>
-        </div>
-        <strong>{video.title}</strong>
-        <small>{video.artist}</small>
-      </button>)}
+      {videos.map((video, at) => {
+        const current = currentId === `yt-${video.id}`;
+        return <article key={video.id} className={`youtube-video ${current ? 'current' : ''}`}>
+          <button type="button" className="youtube-cover" onClick={() => onPlay(videos, at)} disabled={isGuest}
+            aria-label={`Play ${video.title}`}>
+            <img loading="lazy" src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} alt="" />
+            <span>{current && playing ? <AudioLines size={16} /> : <Play size={16} fill="currentColor" />}</span>
+            {video.duration > 0 && <small className="youtube-length">{formatTime(video.duration)}</small>}
+          </button>
+          <strong>{video.title}</strong>
+          <small>{current ? 'Now playing · ' : ''}{video.artist}</small>
+          <div className="youtube-actions">
+            <button type="button" className="icon-button" onClick={() => onPlayNext(video)} disabled={isGuest}
+              aria-label={`Play ${video.title} next`} title="Play next"><ListStart size={17} /></button>
+            <button type="button" className="icon-button" onClick={() => onSave(video)}
+              aria-label={`Add ${video.title} to playlist`} title="Add to playlist"><ListPlus size={17} /></button>
+            <a className="icon-button" href={youtubeWatch(video.id)} target="_blank" rel="noreferrer"
+              aria-label={`Open ${video.title} on YouTube`} title="Open on YouTube"><ExternalLink size={16} /></a>
+          </div>
+        </article>;
+      })}
     </div>
   </section>;
 }

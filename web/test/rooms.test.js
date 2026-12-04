@@ -33,6 +33,10 @@ test('room state flows from host to guests, with host-only transport and close',
     assert.equal((await request(room, 'PUT', { state: next }, key)).status, 200);
     assert.deepEqual((await request(room)).data.state.focus, next.focus);
     assert.equal((await request(room)).data.state.index, 1);
+    const video = { ...state, queue: ['last-train', 'yt-QtXby3twMmI'], index: 1, position: 42 };
+    assert.equal((await request(room, 'PUT', { state: video }, key)).status, 200);
+    assert.deepEqual((await request(room)).data.state.queue, video.queue);
+    assert.equal((await request(room, 'PUT', { state: { ...video, queue: ['yt-<script>'] , index: 0 } }, key)).status, 400);
     assert.equal((await request(room, 'DELETE', undefined, key)).status, 200);
     assert.equal((await request(room)).status, 404);
   } finally {

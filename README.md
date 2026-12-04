@@ -28,7 +28,8 @@
 - **Study Mode** — Generate mood-based 25- or 50-minute instrumental queues, synchronize the study countdown, and track completed sessions.
 - **Personal library** — Favorites, playlists, queue reordering, **Play next**, clearing upcoming tracks, recently played tracks, and local listening statistics. Library data is stored in this browser only and does not sync between devices.
 - **Sound controls** — A three-band equalizer with presets (Flat, Bass boost, Vocal, Study, Bright), a sleep timer (15–60 minutes or end of track), and lock-screen / media-key controls through the Media Session API.
-- **YouTube** — Play eligible YouTube and YouTube Music links through the visible YouTube embed. Without a server-side YouTube Data API key, in-app search is limited to curated videos, with a link to continue searching on YouTube Music. This is not YouTube Music account or library integration.
+- **YouTube songs as tracks** — Featured videos, pasted YouTube / YouTube Music links and (with a server key) search results can be played, queued with **Play next**, liked, saved to playlists and shared in rooms, mixed with built-in and Audius tracks. Playback uses YouTube's official IFrame Player API in a visible player (at least 200 × 200 px, as YouTube requires); the app never extracts or proxies YouTube audio. Without a server-side `YOUTUBE_API_KEY`, in-app search is limited to curated videos, with a link to continue searching on YouTube Music. This is not YouTube Music account or library integration.
+  - Limits: the equalizer and timed lyrics do not apply to YouTube videos; ads may play for some viewers; some owners block embedding (the app shows a message and the host skips ahead); phones pause the video when locked or in the background; room sync for videos is looser (re-seek above 2 s drift).
 
 The live site has a room backend. GitHub Pages can host the project showcase, not the room database.
 
@@ -117,7 +118,8 @@ Host state is written with a server timestamp; guests poll the room service and 
 
 ## Testing / current limits
 
-- Web unit tests: **12 passed** (rooms, study mixes, lyrics, Audius metadata, YouTube link parsing and search filtering, HTTP Range responses, guest sync decisions, queue edits, equalizer and sleep-timer helpers).
+- Web unit tests: **13 passed** (rooms including YouTube track IDs, study mixes, lyrics, Audius metadata, YouTube link parsing, search filtering and song lengths, YouTube tracks, HTTP Range responses, guest sync decisions, queue edits, equalizer and sleep-timer helpers).
+- YouTube tracks, checked in desktop Chrome (automated, 2026-12-04, local build): a featured video loaded in the official player and its time advanced; the player bar paused it; **Play next** put a video after a built-in track; a video saved to a playlist survived refresh; a room guest loaded the same video (host 0:08, guest 0:07); switching the host back to a built-in track hid the video on both sides. Not tested: real phones, ads, or search with a live API key.
 - Seeking fix: the live host served MP3s without HTTP Range support, so lyric jumps and room seeks did not move playback. The Worker now answers Range requests for `/audio/*` files, and the player falls back to an in-memory copy of a built-in track when the host still cannot seek. Verified in Chrome against a local server that ignores Range: lyric jump landed at 0:27, and a guest followed host seek, pause and resume within 0.05 s.
 - Web production build: **passed**.
 - Live browser smoke test (2026-12-04): built-in audio and the synced lyrics panel loaded for **Last Train Home**; an Audius track streamed and its playback position advanced.

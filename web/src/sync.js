@@ -15,8 +15,9 @@ export const DRIFT_LIMIT = 1; // seconds a guest may drift before re-seeking
  * @param {number} input.currentTime guest audio position (s)
  * @param {boolean} input.paused     guest audio paused
  * @param {number} [input.duration]  known duration of the host track (s)
+ * @param {number} [input.driftLimit] allowed drift before re-seeking (YouTube uses a looser limit)
  */
-export function planGuestSync({ state, serverTime, trip, enabled, gesture = false, selectedId, appliedAt, currentTime, paused, duration = Infinity }) {
+export function planGuestSync({ state, serverTime, trip, enabled, gesture = false, selectedId, appliedAt, currentTime, paused, duration = Infinity, driftLimit = DRIFT_LIMIT }) {
   const latency = Math.max(0, serverTime - state.updatedAt + trip) / 1000;
   const focusLeft = state.focus ? Math.max(0, state.focus.remaining - (state.focus.running ? latency : 0)) : null;
   const trackId = state.queue[state.index];
@@ -31,9 +32,9 @@ export function planGuestSync({ state, serverTime, trip, enabled, gesture = fals
   }
   if (active && !atTrackEnd) {
     if (paused) return { ...base, action: 'select', play: true };
-    if (drift > DRIFT_LIMIT) return { ...base, action: 'seek' };
+    if (drift > driftLimit) return { ...base, action: 'seek' };
     return { ...base, action: 'none' };
   }
-  if (!paused || drift > DRIFT_LIMIT) return { ...base, action: 'select', play: false };
+  if (!paused || drift > driftLimit) return { ...base, action: 'select', play: false };
   return { ...base, action: 'none' };
 }

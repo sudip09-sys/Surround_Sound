@@ -1,4 +1,4 @@
-import { isYouTubeId } from '../src/youtube.js';
+import { isYouTubeId, parseIsoDuration } from '../src/youtube.js';
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 function displayText(value) {
@@ -34,12 +34,29 @@ export async function youtubeSearch(request, key, fetchUpstream = fetch) {
     });
     if (!response.ok) throw new Error('YouTube API error');
     const data = await response.json();
-    const items = (data.items ?? []).flatMap(item => {
+    const found = (data.items ?? []).flatMap(item => {
       const id = item.id?.videoId;
       const title = displayText(item.snippet?.title);
       if (!isYouTubeId(id) || !title) return [];
       return [{ id, title, artist: displayText(item.snippet?.channelTitle) }];
     });
+    // Song lengths come from videos.list (1 quota unit). Live streams have no length and are dropped.
+    let lengths = null;
+    if (found.length) {
+      try {
+        const details = await fetchUpstream(`https://www.googleapis.com/youtube/v3/videos?${new URLSearchParams({
+          part: 'contentDetails', id: found.map(item => item.id).join(','), fields: 'items(id,contentDetails/duration)', key,
+        })}`, { signal: AbortSignal.timeout(9000) });
+        if (details.ok) {
+          lengths = new Map(((await details.json()).items ?? []).map(item => [item.id, parseIsoDuration(item.contentDetails?.duration)]));
+        }
+      } catch {
+        // Lengths are optional; the player reports them once a video loads.
+      }
+    }
+    const items = lengths
+      ? found.filter(item => lengths.get(item.id) > 0).map(item => ({ ...item, duration: lengths.get(item.id) }))
+      : found;
     return Response.json({ enabled: true, items });
   } catch {
     return Response.json({ error: 'YouTube search is temporarily unavailable.' }, { status: 502 });
