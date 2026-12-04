@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Cloud, CloudOff, Heart, ListMusic, LogOut, RefreshCw, ShieldCheck, Timer, Trash2, UserRound } from 'lucide-react';
+import { Cloud, CloudOff, Download, Heart, ListMusic, LogOut, RefreshCw, ShieldCheck, Smartphone, Timer, Trash2, UserRound } from 'lucide-react';
 
 export function syncLabel(sync) {
   if (sync.state === 'saving') return 'Saving…';
@@ -41,7 +41,20 @@ function SignInForm({ account }) {
   </form>;
 }
 
-export function AccountPage({ account, counts }) {
+function InstallCard({ install }) {
+  if (!install) return null;
+  return <div className="surface install-card">
+    <Smartphone size={22} />
+    <div><strong>{install.installed ? 'You’re using the installed app' : 'Install Surround Sound'}</strong>
+      <small className="muted">{install.installed ? 'It opens from your home screen like any other app.'
+        : install.canInstall ? 'Add it to your home screen or desktop. It opens in its own window and starts even without a connection.'
+        : install.ios ? 'On iPhone: tap Share, then “Add to Home Screen”.'
+        : 'Use your browser menu: “Install app” or “Add to Home screen”.'}</small></div>
+    {install.canInstall && <button className="primary" onClick={install.install}><Download size={15} /> Install app</button>}
+  </div>;
+}
+
+export function AccountPage({ account, counts, install }) {
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -63,6 +76,7 @@ export function AccountPage({ account, counts }) {
         <p className="muted">You can still use everything without an account. Rooms never need one.</p>
       </div>
     </div>
+    <InstallCard install={install} />
   </section>;
 
   async function remove(event) {
@@ -83,6 +97,7 @@ export function AccountPage({ account, counts }) {
       <div className="surface"><ListMusic size={18} /><strong>{counts.playlists}</strong><small>Playlists</small></div>
       <div className="surface"><Timer size={18} /><strong>{counts.sessions}</strong><small>Focus sessions</small></div>
     </div>
+    <InstallCard install={install} />
     <div className="button-row"><button className="secondary" onClick={account.logOut}><LogOut size={16} /> Log out</button></div>
     <div className="surface danger-zone">
       <h2>Delete account</h2>

@@ -2,12 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#141713" />
-    <meta name="description" content="An independent music player with timed focus mixes and shared listening rooms." />
+    <meta name="description" content="Listen together in sync, study with focus mixes that fit your session, and keep your music on every device." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Surround" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta property="og:title" content="Surround Sound" />
+    <meta property="og:description" content="Listen together in sync, study with focus mixes, and keep your music on every device." />
+    <meta property="og:image" content="/icons/icon-512.png" />
     <title>Surround Sound</title>
   </head>
   <body>
+    <noscript>Surround Sound needs JavaScript to play music.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

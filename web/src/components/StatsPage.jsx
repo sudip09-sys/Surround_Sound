@@ -23,7 +23,7 @@ export function StatsPage({ daily, sessions }) {
     <div className="stats-grid">{[[minutesLabel(weekTotal), 'Time listening'], [completed.length, 'Study sessions finished'],
       [weekMoods[topMood] ? topMood : '—', 'Top mood']].map(([value, label]) => <div className="surface" key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
     <div className="surface stats-chart"><h2>Time by day</h2><div className="chart">
-      {days.map(day => <div key={day.key}><span className="bar" style={{ '--bar': `${Math.max(3, ((day.total ?? 0) / maxDay) * 90)}%` }}
+      {days.map(day => <div key={day.key}><span role="img" className="bar" style={{ '--bar': `${Math.max(3, ((day.total ?? 0) / maxDay) * 90)}%` }}
         aria-label={`${day.label}: ${minutesLabel(day.total ?? 0)}`} title={minutesLabel(day.total ?? 0)} /><span>{day.label}</span></div>)}
     </div></div>
     <div className="surface"><h2>Study history</h2>{sessions.length

@@ -22,6 +22,7 @@ import { SoundPanel } from './components/SoundPanel';
 import { StatsPage, dayKey } from './components/StatsPage';
 import { AccountPage, syncLabel } from './components/AccountPage';
 import { useAccount } from './useAccount';
+import { useInstallPrompt } from './useInstallPrompt';
 import './styles.css';
 
 const nav = [
@@ -88,6 +89,14 @@ function App() {
     online.replaceRemembered(data.tracks);
   });
   const firstName = account.user?.name.split(' ')[0];
+  const install = useInstallPrompt();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!notice) return;
@@ -452,7 +461,22 @@ function App() {
   const results = tracks.filter(item => (filter === 'All' || item.moods.includes(filter))
     && (genre === 'All genres' || item.genre === genre)
     && `${item.title} ${item.artist} ${item.genre}`.toLowerCase().includes(query.trim().toLowerCase()));
-  return <div className={`app ${isVideo ? 'with-video' : ''}`}>
+  const hour = new Date().getHours();
+  const greeting = hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const recentCards = recent.filter(id => catalog[id]).slice(0, 8);
+  // Album-art cards with a hover play button, used for shelves on Discover.
+  const shelf = (ids, label) => <div className="shelf" role="list" aria-label={label}>{ids.map((id, at) => {
+    const item = catalog[id];
+    const active = track.id === id && player.selected.current;
+    return <div className={`card ${active ? 'current' : ''}`} role="listitem" key={id}>
+      <button className="card-cover" onClick={() => select(ids, at)} aria-label={`Play ${item.title}`}>
+        <Art art={item.art} artwork={item.artwork} />
+        <span className="card-play" aria-hidden="true">{active && playing ? <AudioLines size={18} /> : <Play size={18} fill="currentColor" />}</span>
+      </button>
+      <strong>{item.title}</strong><small>{item.artist}</small>
+    </div>;
+  })}</div>;
+  return <div className={`app ${isVideo ? 'with-video' : ''}`} data-page={page}>
     <audio ref={audio} preload="metadata" crossOrigin="anonymous" {...player.audioEvents} />
 
     {/* YouTube's official player. Always mounted so the iframe is never reloaded; visible while a video is the current track. */}
@@ -483,7 +507,7 @@ function App() {
       <button className="sidebar-footer" onClick={() => navigate('Shared Rooms')}><Headphones size={16} /> <span>{room.room ? `Room ${room.room.code}` : 'Listen with a friend'}</span></button>
     </aside>
 
-    <header className={page === 'YouTube' ? 'topbar youtube-topbar' : 'topbar'}>
+    <header className={`topbar ${page === 'YouTube' ? 'youtube-topbar' : ''} ${scrolled ? 'scrolled' : ''}`}>
       <div className="top-title"><span className="mobile-brand"><AudioLines size={19} /></span>{page}</div>
       {page !== 'YouTube' && <label className="search"><Search size={18} /><input ref={searchInput} type="search" maxLength={140} placeholder="Search tracks or artists"
         aria-label="Search tracks or artists" value={query} onChange={event => { setQuery(event.target.value); navigate('Discover'); }} /><kbd>/</kbd></label>}
@@ -495,6 +519,7 @@ function App() {
 
     <main className="content">
       {page === 'Discover' && <>
+        {!query && <h1 className="greeting">{greeting}{firstName ? `, ${firstName}` : ''}</h1>}
         {!query && <section className="hero" aria-label="Featured track">
           <Art art="after-hours" />
           <div className="hero-content">
@@ -514,6 +539,14 @@ function App() {
             : online.matches.length ? rows(online.matches.slice(0, query ? 20 : 5).map(item => item.id))
             : <p className="muted catalog-status">No full tracks found. Try a different song or artist.</p>}
         </section>
+        {!query && recentCards.length > 0 && <section className="section">
+          <div className="section-heading"><h2>Jump back in</h2><button className="text-button" onClick={() => { setLibraryTab('Recently played'); navigate('Library'); }}>Show all</button></div>
+          {shelf(recentCards, 'Recently played')}
+        </section>}
+        {!query && <section className="section">
+          <div className="section-heading"><h2>Quick picks</h2><span className="count">Surround Sound originals</span></div>
+          {shelf(allIds, 'Quick picks')}
+        </section>}
         {!query && <section className="section">
           <div className="section-heading"><h2>Find your mood</h2></div>
           <div className="mood-grid">{Object.entries(moods).map(([name, info]) =>
@@ -562,9 +595,9 @@ function App() {
             <button className="secondary" onClick={() => stopFocus()}>End session</button></div>}
         </div> : <>
           <div className="surface settings-grid">
-            <div><h3>Mood</h3><div className="filters">{Object.keys(moods).map(name =>
+            <div><h2 className="label-heading">Mood</h2><div className="filters">{Object.keys(moods).map(name =>
               <button key={name} className={mood === name ? 'pill pressed' : 'pill'} onClick={() => setMood(name)}>{name}</button>)}</div></div>
-            <div><h3>Duration</h3><div className="filters">{[25, 50].map(value =>
+            <div><h2 className="label-heading">Duration</h2><div className="filters">{[25, 50].map(value =>
               <button key={value} className={minutes === value ? 'pill pressed' : 'pill'} onClick={() => setMinutes(value)}>{value} min</button>)}</div></div>
           </div>
           <div className="section-heading"><h2>Mix preview</h2><button className="primary" onClick={startFocus} disabled={isGuest}>
@@ -602,7 +635,7 @@ function App() {
 
       {page === 'Listening Stats' && <StatsPage daily={daily} sessions={sessions} />}
 
-      {page === 'Account' && <AccountPage account={account}
+      {page === 'Account' && <AccountPage account={account} install={install}
         counts={{ liked: liked.length, playlists: playlists.length, sessions: sessions.length }} />}
     </main>
 
@@ -693,6 +726,11 @@ function App() {
       </form>
     </div>}
   </div>;
+}
+
+// Installable app: cache the app shell for offline launch (production builds only).
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
 createRoot(document.getElementById('root')).render(<App />);
