@@ -114,13 +114,14 @@ export function YouTubeMusic({ inRoom, onOpenRooms, onOpenVideo }) {
     </div>
 
     <div className="section-heading">
-      <h2>{search?.online ? 'YouTube search results' : 'Featured on YouTube'}</h2>
+      <h2>{search?.online ? 'YouTube search results' : search ? 'Curated matches' : 'Featured on YouTube'}</h2>
+      {search && !search.online && !searching && <span className="count">Curated list · not full YouTube search</span>}
     </div>
     {searching && <p className="muted" role="status">Searching YouTube…</p>}
     {!searching && search?.error && <p className="muted" role="status">{search.error}</p>}
     {!searching && search && !search.online && !search.error &&
-      <p className="muted">Search YouTube Music for more results and paste a track link to play it here.</p>}
-    {!searching && videos.length === 0 && <p className="muted">No matches in {search?.online ? 'YouTube search' : 'the featured list'}.</p>}
+      <p className="muted" role="status">In-app YouTube search is not enabled on this server, so these are matches from a curated list. Use <strong>Search on YouTube Music</strong> above for everything else, then paste the track link to play it here.</p>}
+    {!searching && videos.length === 0 && <p className="muted">No matches in {search?.online ? 'YouTube search' : 'the curated list'}.{!search?.online && search && <> <a className="source-link" href={youtubeMusicSearch(search.query)} target="_blank" rel="noreferrer">Search “{search.query}” on YouTube Music <ExternalLink size={13} /></a></>}</p>}
     <div className="youtube-videos">
       {videos.map(video => <button key={video.id} type="button" className="youtube-video"
         onClick={() => selectVideo(video)} aria-label={`Open ${video.title} in the YouTube player`}
