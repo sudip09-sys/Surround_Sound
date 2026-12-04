@@ -4,7 +4,7 @@ import { moods } from '../lib/catalog.js';
 export const minutesLabel = seconds => seconds < 60 ? `${Math.round(seconds)} sec` : `${Math.floor(seconds / 60)} min`;
 export const dayKey = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-');
 
-export function StatsPage({ daily, sessions }) {
+export function StatsPage({ daily, sessions, synced }) {
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - i));
@@ -19,7 +19,7 @@ export function StatsPage({ daily, sessions }) {
   const topMood = Object.keys(moods).sort((a, b) => weekMoods[b] - weekMoods[a])[0];
 
   return <section className="page-stack">
-    <div className="page-intro"><div><h1>Listening Stats</h1><p>Your last seven days in this browser. Stats are not synced to other devices.</p></div><Activity size={30} /></div>
+    <div className="page-intro"><div><h1>Listening Stats</h1><p>{synced ? 'Your last seven days, synced across your devices.' : 'Your last seven days in this browser. Sign in to keep them on every device.'}</p></div><Activity size={30} /></div>
     <div className="stats-grid">{[[minutesLabel(weekTotal), 'Time listening'], [completed.length, 'Study sessions finished'],
       [weekMoods[topMood] ? topMood : '—', 'Top mood']].map(([value, label]) => <div className="surface" key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
     <div className="surface stats-chart"><h2>Time by day</h2><div className="chart">

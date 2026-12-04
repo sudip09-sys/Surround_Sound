@@ -473,7 +473,7 @@ export function App() {
         {page === 'Shared Rooms' && <RoomsPage room={room} isGuest={isGuest} guestSession={guestFocus} copied={copied}
           onCopy={copyInvite} onCreate={() => room.create(snapshot())} joinCode={joinCode} onJoinCode={setJoinCode}
           joinName={joinName} onJoinName={setJoinName} onStudy={() => navigate('Study Mode')} />}
-        {page === 'Listening Stats' && <StatsPage daily={daily} sessions={sessions} />}
+        {page === 'Listening Stats' && <StatsPage daily={daily} sessions={sessions} synced={Boolean(account.user)} />}
         {page === 'Account' && <AccountPage account={account} install={install}
           counts={{ liked: liked.length, playlists: playlists.length, sessions: sessions.length }} />}
       </main>
