@@ -17,6 +17,8 @@ Open the address shown in the terminal. To test two devices on the same Wi-Fi, o
 
 Run `npm test` for the room, mix, and lyrics tests. Run `npm run build` followed by `npm start` to preview the production frontend with a local SQLite room database. The hosted build puts the frontend in `dist/client` and the Worker in `dist/server`. The Worker uses the `DB` D1 binding for room state. See [CREDITS.md](CREDITS.md) for demo audio and artwork.
 
+**Windows, with full YouTube search:** run `scripts/start-with-youtube.ps1` (for example `powershell -ExecutionPolicy Bypass -File scripts\start-with-youtube.ps1`). It asks for your YouTube Data API key in a pop-up, checks it with Google (1 quota unit), builds the app if needed, starts it on port 4174 and opens your browser. The key stays in that window's memory only and is never written to a file.
+
 ## What we’re building
 
 Open the app, pick **Calm**, **Focus**, or **Energy**, and start a **25- or 50-minute** session. Surround Sound builds an instrumental queue, shows how it will fill the time, and fades the music when the session ends. You can also use it as a regular music player without starting a timer.
